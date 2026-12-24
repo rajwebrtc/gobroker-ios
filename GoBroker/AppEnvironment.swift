@@ -1,27 +1,13 @@
 import Foundation
 
 enum AppEnvironment {
-    case development
-    case staging
-    case production
-
-    // Debug builds (run from Xcode) use development. Release builds use production.
-    static let current: AppEnvironment = {
-        #if DEBUG
-        return .development
-        #else
-        return .production
-        #endif
-    }()
-
     static var baseURL: String {
-        switch current {
-        case .development:
-            return "https://modes-journalists-sharon-mazda.trycloudflare.com"   // temporary link, update when it changes
-        case .staging:
-            return "https://staging.yourdomain.com"      // replace with the real staging URL
-        case .production:
-            return "https://api.yourdomain.com"          // replace with the real production URL
+        guard let value = Bundle.main.object(forInfoDictionaryKey: "BASE_URL") as? String,
+              !value.isEmpty,
+              URL(string: value) != nil else {
+            fatalError("BASE_URL is missing or invalid. Check the xcconfig and Info.plist.")
         }
+        print("Using base URL:", value)   // temporary, remove later
+        return value
     }
 }

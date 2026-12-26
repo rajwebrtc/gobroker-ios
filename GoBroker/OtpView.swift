@@ -58,7 +58,7 @@ struct OtpView: View {
         Task {
             do {
                 let token = try await AuthService.verifyOtp(otp: otp)
-                auth.signIn(token: token)
+                auth.signIn(tokens: token)
             } catch {
                 errorText = error.localizedDescription
                 loading = false

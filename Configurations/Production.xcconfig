@@ -1,1 +1,1 @@
-BASE_URL = https:/$()/api.example.com
+BASE_URL =http:/$()/13.201.74.85:8080

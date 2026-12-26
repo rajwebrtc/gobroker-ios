@@ -13,13 +13,21 @@ enum AuthService {
         }
     }
 
-    static func verifyOtp(otp: String) async throws -> String {
+    
+    static func verifyOtp(otp: String) async throws -> TokenModel {
+
         try await Task.sleep(nanoseconds: 800_000_000)
+
         guard otp == "123456" else {
             throw AuthError(message: "Incorrect OTP")
         }
-        return "mock-access"
+
+        return TokenModel(
+            accessToken: "mock-access",
+            refreshToken: "mock-refresh"
+        )
     }
+
 
     static func login(email: String, password: String) async throws -> String {
         try await Task.sleep(nanoseconds: 800_000_000)

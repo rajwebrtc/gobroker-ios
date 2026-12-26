@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "9F8C488030DBADDA0046B347"
                BuildableName = "GoBroker.app"
+               BlueprintName = "GoBroker"
                ReferencedContainer = "container:GoBroker.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,6 +47,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9F8C488030DBADDA0046B347"
             BuildableName = "GoBroker.app"
+            BlueprintName = "GoBroker"
             ReferencedContainer = "container:GoBroker.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,6 +64,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9F8C488030DBADDA0046B347"
             BuildableName = "GoBroker.app"
+            BlueprintName = "GoBroker"
             ReferencedContainer = "container:GoBroker.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

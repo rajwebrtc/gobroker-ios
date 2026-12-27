@@ -6,4 +6,5 @@ struct ServerError: Codable {
     let error: String?
     let message: String?
     let path: String?
+    let validationErrors: [String: String]?
 }

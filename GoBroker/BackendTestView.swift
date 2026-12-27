@@ -74,7 +74,7 @@ struct BackendTestView: View {
             firstName: "Test",
             lastName: "User",
             email: "test\(number)@example.com",
-            mobile: "98765\(number)"
+            mobile: "9" + String(Int.random(in: 100_000_000...999_999_999))
         )
         Task {
             do {

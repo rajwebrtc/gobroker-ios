@@ -3,14 +3,16 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var auth: AuthStore
     @EnvironmentObject var saved: SavedStore
+    @EnvironmentObject var store: PropertyStore
 
     @State private var query = ""
     @State private var filter = "All"
+    @State private var showPost = false
 
     let filters = ["All", "Buy", "Rent", "Saved"]
 
     var results: [Property] {
-        sampleProperties.filter { p in
+        store.items.filter { p in
             let matchesSearch = query.isEmpty || p.locality.localizedCaseInsensitiveContains(query)
             let matchesFilter: Bool
             switch filter {
@@ -36,6 +38,13 @@ struct HomeView: View {
                         PropertyDetailView(property: p)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
+                            if let data = p.photoData, let image = UIImage(data: data) {
+                                Image(uiImage: image)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(height: 140)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
                             Text(p.price)
                                 .font(.headline)
                                 .foregroundStyle(.blue)
@@ -54,7 +63,15 @@ struct HomeView: View {
             .navigationTitle("Find your next home")
             .searchable(text: $query, prompt: "Search by city or locality")
             .toolbar {
-                Button("Log out") { auth.signOut() }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Post") { showPost = true }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Log out") { auth.signOut() }
+                }
+            }
+            .sheet(isPresented: $showPost) {
+                PostPropertyView()
             }
         }
     }
@@ -71,6 +88,14 @@ struct PropertyDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                if let data = property.photoData, let image = UIImage(data: data) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(height: 220)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+
                 Text(property.price)
                     .font(.largeTitle.bold())
                     .foregroundStyle(.blue)

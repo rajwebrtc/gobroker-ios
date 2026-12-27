@@ -8,6 +8,7 @@ struct Property: Identifiable {
     let type: String
     let price: String
     let about: String
+    var photoData: Data? = nil
 }
 
 let sampleProperties = [
@@ -18,6 +19,14 @@ let sampleProperties = [
     Property(id: "3", title: "1 BHK Apartment", locality: "Nerul, Navi Mumbai", type: "Rent",
              price: "₹18,000/month", about: "Close to the railway station."),
 ]
+
+final class PropertyStore: ObservableObject {
+    @Published var items: [Property] = sampleProperties
+
+    func add(_ property: Property) {
+        items.insert(property, at: 0)
+    }
+}
 
 final class SavedStore: ObservableObject {
     @Published private(set) var ids: Set<String>

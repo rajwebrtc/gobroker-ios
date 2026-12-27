@@ -63,11 +63,12 @@ struct HomeView: View {
             .navigationTitle("Find your next home")
             .searchable(text: $query, prompt: "Search by city or locality")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Post") { showPost = true }
-                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Log out") { auth.signOut() }
+                    Button {
+                        showPost = true
+                    } label: {
+                        Label("Post property", systemImage: "plus.circle.fill")
+                    }
                 }
             }
             .sheet(isPresented: $showPost) {

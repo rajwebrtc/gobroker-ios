@@ -1,7 +1,9 @@
 import SwiftUI
+import AuthenticationServices
 
 struct LoginView: View {
     @EnvironmentObject var auth: AuthStore
+    @Environment(\.colorScheme) var colorScheme
 
     @State private var tab = 0
     @State private var mobile = ""
@@ -10,8 +12,8 @@ struct LoginView: View {
     @State private var errorText = ""
     @State private var loading = false
     @State private var showOtp = false
-    @State private var googleMessage = ""
-    @State private var showGoogleMessage = false
+    @State private var infoMessage = ""
+    @State private var showInfo = false
 
     var body: some View {
         ScrollView {
@@ -87,6 +89,14 @@ struct LoginView: View {
                 .buttonStyle(.bordered)
                 .disabled(loading)
 
+                SignInWithAppleButton(.continue) { request in
+                    request.requestedScopes = [.fullName, .email]
+                } onCompletion: { result in
+                    handleApple(result)
+                }
+                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                .frame(height: 50)
+
                 HStack {
                     Text("Don't have an account?")
                         .foregroundStyle(.secondary)
@@ -110,10 +120,10 @@ struct LoginView: View {
         .onChange(of: tab) {
             errorText = ""
         }
-        .alert("Google sign-in", isPresented: $showGoogleMessage) {
+        .alert("Sign in", isPresented: $showInfo) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(googleMessage)
+            Text(infoMessage)
         }
     }
 
@@ -139,8 +149,7 @@ struct LoginView: View {
     func googleSignIn() {
         let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
         if clientID.isEmpty {
-            googleMessage = "Google Client ID is not set yet."
-            showGoogleMessage = true
+            show("Google Client ID is not set yet.")
             return
         }
 
@@ -148,14 +157,29 @@ struct LoginView: View {
         Task {
             do {
                 if let _ = try await GoogleAuthService.signIn() {
-                    googleMessage = "Google sign-in worked. The next step is sending the token to the backend, which is not available yet."
-                    showGoogleMessage = true
+                    show("Google sign-in worked. The next step is sending the token to the backend, which is not available yet.")
                 }
             } catch {
-                googleMessage = error.localizedDescription
-                showGoogleMessage = true
+                show(error.localizedDescription)
             }
             loading = false
         }
+    }
+
+    func handleApple(_ result: Result<ASAuthorization, Error>) {
+        switch result {
+        case .success:
+            show("Apple sign-in worked. The next step is sending the token to the backend, which is not available yet.")
+        case .failure(let error):
+            if (error as? ASAuthorizationError)?.code == .canceled {
+                return
+            }
+            show("Sign in with Apple is not set up yet. It needs a paid Apple Developer account and a backend endpoint.")
+        }
+    }
+
+    func show(_ message: String) {
+        infoMessage = message
+        showInfo = true
     }
 }

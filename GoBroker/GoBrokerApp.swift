@@ -25,9 +25,25 @@ struct RootView: View {
 
     var body: some View {
         if auth.signedIn {
-            HomeView()
+            MainTabView()
         } else {
             NavigationStack { LoginView() }
+        }
+    }
+}
+
+struct MainTabView: View {
+    var body: some View {
+        TabView {
+            HomeView()
+                .tabItem {
+                    Label("Home", systemImage: "house")
+                }
+
+            ProfileView()
+                .tabItem {
+                    Label("Me", systemImage: "person.crop.circle")
+                }
         }
     }
 }

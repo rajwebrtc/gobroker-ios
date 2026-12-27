@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct HomeView: View {
-    @EnvironmentObject var auth: AuthStore
     @EnvironmentObject var saved: SavedStore
     @EnvironmentObject var store: PropertyStore
 
@@ -26,40 +25,33 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            VStack {
+            VStack(spacing: 0) {
                 Picker("Filter", selection: $filter) {
                     ForEach(filters, id: \.self) { Text($0) }
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal)
+                .padding()
 
-                List(results) { p in
-                    NavigationLink {
-                        PropertyDetailView(property: p)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            if let data = p.photoData, let image = UIImage(data: data) {
-                                Image(uiImage: image)
-                                    .resizable()
-                                    .scaledToFill()
-                                    .frame(height: 140)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                if results.isEmpty {
+                    emptyState
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 16) {
+                            ForEach(results) { p in
+                                NavigationLink {
+                                    PropertyDetailView(property: p)
+                                } label: {
+                                    PropertyCard(property: p, isSaved: saved.contains(p.id))
+                                }
+                                .buttonStyle(.plain)
                             }
-                            Text(p.price)
-                                .font(.headline)
-                                .foregroundStyle(.blue)
-                            Text("\(p.title) · \(p.type)")
-                            Text(p.locality)
-                                .foregroundStyle(.secondary)
                         }
-                    }
-                }
-                .overlay {
-                    if results.isEmpty {
-                        Text("No properties found").foregroundStyle(.secondary)
+                        .padding(.horizontal)
+                        .padding(.bottom)
                     }
                 }
             }
+            .background(Color(.systemGroupedBackground))
             .navigationTitle("Find your next home")
             .searchable(text: $query, prompt: "Search by city or locality")
             .toolbar {
@@ -74,6 +66,25 @@ struct HomeView: View {
             .sheet(isPresented: $showPost) {
                 PostPropertyView()
             }
+        }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        if !query.isEmpty {
+            ContentUnavailableView.search(text: query)
+        } else if filter == "Saved" {
+            ContentUnavailableView(
+                "No saved properties",
+                systemImage: "heart",
+                description: Text("Tap the heart on a property to save it here.")
+            )
+        } else {
+            ContentUnavailableView(
+                "No properties yet",
+                systemImage: "house",
+                description: Text("Tap + to post the first one.")
+            )
         }
     }
 }

@@ -1,14 +1,15 @@
 import SwiftUI
 
 struct SignUpView: View {
-    @EnvironmentObject var auth: AuthStore
+    @Environment(\.dismiss) var dismiss
 
-    @State private var name = ""
+    @State private var firstName = ""
+    @State private var lastName = ""
     @State private var email = ""
-    @State private var password = ""
-    @State private var role: Role = .buyer
+    @State private var mobile = ""
     @State private var errorText = ""
     @State private var loading = false
+    @State private var showDone = false
 
     var body: some View {
         ScrollView {
@@ -16,8 +17,12 @@ struct SignUpView: View {
                 Text("Create account")
                     .font(.title.bold())
 
-                TextField("Full name", text: $name)
-                    .textContentType(.name)
+                TextField("First name", text: $firstName)
+                    .textContentType(.givenName)
+                    .textFieldStyle(.roundedBorder)
+
+                TextField("Last name", text: $lastName)
+                    .textContentType(.familyName)
                     .textFieldStyle(.roundedBorder)
 
                 TextField("Email", text: $email)
@@ -26,36 +31,13 @@ struct SignUpView: View {
                     .autocorrectionDisabled()
                     .textFieldStyle(.roundedBorder)
 
-                SecureField("Password (min 8 characters)", text: $password)
+                TextField("Mobile number", text: $mobile)
+                    .keyboardType(.numberPad)
                     .textFieldStyle(.roundedBorder)
 
-                Text("I am a")
-                    .font(.headline)
-                    .padding(.top, 8)
-
-                ForEach(Role.allCases) { r in
-                    Button {
-                        role = r
-                    } label: {
-                        HStack {
-                            Text(r.rawValue)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            if role == r {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(.blue)
-                            }
-                        }
-                        .padding()
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(role == r ? Color.blue : Color.gray.opacity(0.3), lineWidth: 2)
-                        )
-                    }
-                }
-
                 if !errorText.isEmpty {
-                    Text(errorText).foregroundStyle(.red)
+                    Text(errorText)
+                        .foregroundStyle(.red)
                 }
 
                 Button(action: submit) {
@@ -69,19 +51,43 @@ struct SignUpView: View {
             .padding(24)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .alert("Account created", isPresented: $showDone) {
+            Button("OK") { dismiss() }
+        } message: {
+            Text("Your account is saved. Please log in.")
+        }
     }
 
     func submit() {
         errorText = ""
+
+        let first = firstName.trimmingCharacters(in: .whitespaces)
+        let last = lastName.trimmingCharacters(in: .whitespaces)
+        let mail = email.trimmingCharacters(in: .whitespaces)
+
+        if first.isEmpty || last.isEmpty {
+            errorText = "Enter your first and last name"
+            return
+        }
+        if mail.range(of: "^\\S+@\\S+\\.\\S+$", options: .regularExpression) == nil {
+            errorText = "Enter a valid email"
+            return
+        }
+        if mobile.range(of: "^[6-9][0-9]{9}$", options: .regularExpression) == nil {
+            errorText = "Enter a valid 10-digit mobile number"
+            return
+        }
+
         loading = true
+        let body = CreateUserRequest(firstName: first, lastName: last, email: mail, mobile: mobile)
         Task {
             do {
-                let token = try await AuthService.register(name: name, email: email, password: password, role: role)
-                auth.signIn(token: token)
+                _ = try await UserService.createUser(body)
+                showDone = true
             } catch {
                 errorText = error.localizedDescription
-                loading = false
             }
+            loading = false
         }
     }
 }

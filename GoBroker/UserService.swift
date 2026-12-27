@@ -25,6 +25,7 @@ enum UserService {
         let data = try await send(url: url, method: "GET", body: nil as CreateUserRequest?)
         return try JSONDecoder().decode([AppUser].self, from: data)
     }
+
     // Builds the full address from the base URL and a path, then sends.
     private static func send<Body: Encodable>(path: String, method: String, body: Body?) async throws -> Data {
         guard let url = URL(string: APIConfig.baseURL + path) else {
@@ -49,12 +50,20 @@ enum UserService {
         }
 
         guard (200...299).contains(http.statusCode) else {
-            if let serverError = try? JSONDecoder().decode(ServerError.self, from: data),
-               let message = serverError.message {
-                throw AuthError(message: message)
-            }
-            throw AuthError(message: "Request failed (\(http.statusCode))")
+            throw serverMessage(from: data, status: http.statusCode)
         }
         return data
+    }
+
+    // Turns the server's error reply into a message a person can read.
+    private static func serverMessage(from data: Data, status: Int) -> AuthError {
+        guard let error = try? JSONDecoder().decode(ServerError.self, from: data) else {
+            return AuthError(message: "Request failed (\(status))")
+        }
+        if let fields = error.validationErrors, !fields.isEmpty {
+            let lines = fields.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }
+            return AuthError(message: lines.joined(separator: "\n"))
+        }
+        return AuthError(message: error.message ?? "Request failed (\(status))")
     }
 }

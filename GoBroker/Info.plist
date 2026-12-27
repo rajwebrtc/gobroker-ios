@@ -4,6 +4,23 @@
 <dict>
 	<key>BASE_URL</key>
 	<string>$(BASE_URL)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLIconFile</key>
+			<string>/Users/vinityadav/Downloads/Google__G__logo.svg</string>
+			<key>CFBundleURLName</key>
+			<string>Google</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.273284390518-13hq5neb299g7c7u3kb87rqgp7a3g3gf</string>
+			</array>
+		</dict>
+	</array>
+	<key>GIDClientID</key>
+	<string>273284390518-13hq5neb299g7c7u3kb87rqgp7a3g3gf.apps.googleusercontent.com</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

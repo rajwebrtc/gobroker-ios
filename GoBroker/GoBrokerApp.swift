@@ -1,4 +1,5 @@
 import SwiftUI
+import GoogleSignIn
 
 @main
 struct GoBrokerApp: App {
@@ -12,6 +13,9 @@ struct GoBrokerApp: App {
                 .environmentObject(auth)
                 .environmentObject(saved)
                 .environmentObject(properties)
+                .onOpenURL { url in
+                    GIDSignIn.sharedInstance.handle(url)
+                }
         }
     }
 }

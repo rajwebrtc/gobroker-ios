@@ -10,6 +10,8 @@ struct LoginView: View {
     @State private var errorText = ""
     @State private var loading = false
     @State private var showOtp = false
+    @State private var googleMessage = ""
+    @State private var showGoogleMessage = false
 
     var body: some View {
         ScrollView {
@@ -66,6 +68,26 @@ struct LoginView: View {
                 }
 
                 HStack {
+                    Rectangle().frame(height: 1).foregroundStyle(.gray.opacity(0.3))
+                    Text("OR").font(.footnote).foregroundStyle(.secondary)
+                    Rectangle().frame(height: 1).foregroundStyle(.gray.opacity(0.3))
+                }
+
+                Button(action: googleSignIn) {
+                    HStack(spacing: 10) {
+                        Image("google_logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                        Text("Continue with Google")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(.bordered)
+                .disabled(loading)
+
+                HStack {
                     Text("Don't have an account?")
                         .foregroundStyle(.secondary)
                     NavigationLink("Sign Up") {
@@ -88,6 +110,11 @@ struct LoginView: View {
         .onChange(of: tab) {
             errorText = ""
         }
+        .alert("Google sign-in", isPresented: $showGoogleMessage) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(googleMessage)
+        }
     }
 
     func submit() {
@@ -104,6 +131,29 @@ struct LoginView: View {
                 }
             } catch {
                 errorText = error.localizedDescription
+            }
+            loading = false
+        }
+    }
+
+    func googleSignIn() {
+        let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String ?? ""
+        if clientID.isEmpty {
+            googleMessage = "Google Client ID is not set yet."
+            showGoogleMessage = true
+            return
+        }
+
+        loading = true
+        Task {
+            do {
+                if let _ = try await GoogleAuthService.signIn() {
+                    googleMessage = "Google sign-in worked. The next step is sending the token to the backend, which is not available yet."
+                    showGoogleMessage = true
+                }
+            } catch {
+                googleMessage = error.localizedDescription
+                showGoogleMessage = true
             }
             loading = false
         }
